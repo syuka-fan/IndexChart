@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지수 차트 · IndexView</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#18243b;--muted:#68788e;--rule:#e6eaf1;--accent:#514adb;--red:#df4256;--blue:#236cdf}
+body{margin:0;background:#f4f6fa;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1392px,94%);margin:auto}
+header{background:white;border-bottom:1px solid var(--rule)}
+header>div,.row,.brand,.tools,.label,.legend,button,.quote{display:flex;align-items:center}
+header>div,.row{justify-content:space-between;gap:10px}
+header>div{height:64px}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.7px;gap:9px}
+.brand svg{width:32px}
+.brand span{font-size:14px;letter-spacing:0;font-weight:600;border-left:1px solid #d6dbe6;padding-left:17px;margin-left:8px;color:var(--muted)}
+#mode{font-size:12px;font-weight:600;color:#6456bb;background:#f1efff;padding:5px 11px;border-radius:20px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;justify-content:center}
+button:focus-visible,#plot:focus-visible{outline:3px solid #a8adfe}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 18px}
+nav button,section{background:white;border-radius:16px;border:1px solid #e2e7ef;box-shadow:0 2px 4px #2b395205}
+nav button{text-align:left;justify-content:space-between;padding:16px 20px;gap:6px}
+nav button:hover{border-color:#b7bcf8}
+nav button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#fbfbff}
+nav strong{display:block;font-size:21px;margin:3px 0 0;letter-spacing:-.5px}
+nav b{font-size:13px}
+nav small{display:block;margin-top:3px}
+nav svg{width:36%;max-width:105px}
+.up{color:var(--red)}.down{color:var(--blue)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:18px}
+section{padding:22px 24px;min-width:0}
+h1,h2,p{margin:0}
+h1{font-size:21px;letter-spacing:-.6px}h2{font-size:17px;letter-spacing:-.4px}
+small,.muted,footer{color:var(--muted);font-size:12px}
+.label,.quote,.tools{gap:10px}
+.label{flex-wrap:wrap}
+.badge{background:#f1efff;color:var(--accent);display:inline-flex;align-items:center;font-size:12px;border-radius:6px;padding:4px 8px;font-weight:650}
+.badge.up{background:#fff0f2;color:var(--red)}.badge.down{background:#ebf3ff;color:var(--blue)}
+.quote strong{font-size:30px;letter-spacing:-.9px}
+.quote b{font-size:15px}
+.tools{background:#f3f5f9;border-radius:9px;padding:4px;gap:2px}
+.tools button{color:var(--muted);font-weight:600;font-size:13px;padding:6px 13px;border-radius:6px}
+.tools button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #18243b24}
+#ohlc,.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+#ohlc{margin:12px 0;color:var(--muted)}
+#ohlc b{font-weight:550;color:var(--ink);margin-left:5px}
+.legend{border-top:1px solid var(--rule);padding:12px 0 8px;gap:5px 16px}
+.legend button,.metric button{gap:6px;min-height:26px;font-size:13px}
+i{display:inline-block;width:16px;border-top:3px solid var(--color);border-radius:1px}
+i.dashed{height:2px;border:0;background:repeating-linear-gradient(90deg,var(--color) 0 5px,transparent 5px 8px)}
+.legend [aria-pressed=false],.metric [aria-pressed=false]{opacity:.45;text-decoration:line-through}
+#plot{display:block;width:100%;height:clamp(370px,46vh,560px);touch-action:pan-y;cursor:crosshair}
+#latest{white-space:nowrap;color:var(--accent);font-size:13px;font-weight:600}
+[hidden]{display:none!important}
+aside{display:grid;grid-template-rows:auto 1fr;gap:18px;min-width:0}
+.metric{padding:19px 20px}
+.metric h2{margin-bottom:11px}
+.metric .row{padding:9px 0}
+.metric .row+.row{border-top:1px solid #eff1f6}
+.metric strong{font-size:15px}
+.metric .row small{display:block;margin-top:3px}
+.metric .row>div:last-child{text-align:right}
+.statistics{margin:18px 0}
+.statistics details{margin-top:14px;border-top:1px solid var(--rule);padding-top:12px}
+.statistics summary{cursor:pointer;color:var(--accent);font-size:13px}
+.statistics details small{display:block;margin-top:5px}
+#stats label{display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+#stats input{accent-color:var(--accent)}
+#stats p{margin-top:10px}
+#stats .match{background:#f5f4ff}
+#stats .match td:first-child{color:var(--accent);font-weight:600}
+#stats i{margin-right:7px;vertical-align:middle}
+#stats .group td{background:#f6f8fb;color:var(--muted);font-size:12px;font-weight:600;padding-block:6px}
+table{width:100%;border-collapse:collapse;margin-top:14px;text-align:right;font-size:13px}
+th,td{padding:10px 8px;border-top:1px solid var(--rule)}
+th{font-weight:500;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+#forecast,#sessionOdds{max-width:840px;margin:18px auto 12px}
+.odds{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:8px;font-weight:600}
+.odds strong{font-size:clamp(17px,3vw,26px)}
+.odds .down{text-align:right}
+.split{display:flex;overflow:hidden;height:12px;border-radius:8px;margin:8px 0 14px;background:#c6cedb}
+.split .up{background:var(--red)}.split .down{background:var(--blue)}
+#factors p{display:grid;grid-template-columns:100px 1fr;gap:10px;margin:10px 0;font-size:13px}
+#factors span{color:var(--muted)}
+#session{margin-bottom:18px;padding:17px 22px}
+#session .summary{display:grid;grid-template-columns:minmax(270px,1fr) minmax(300px,1.4fr);align-items:center;gap:12px 28px}
+#session h2{margin:5px 0 2px}
+#sessionOdds{width:100%;margin:0}
+#sessionComparison{display:block;margin-top:6px}
+#session .split{height:9px;margin:6px 0}
+#session .odds strong{font-size:22px}
+#session details{margin-top:10px;border-top:1px solid var(--rule);padding-top:9px;color:var(--muted);font-size:12px}
+#session summary{color:var(--accent);cursor:pointer}
+#session p{margin-top:6px}
+#combined .note{display:block;text-align:center}
+.position{max-width:680px;margin:4px auto 8px;text-align:center}
+.position strong{color:var(--accent)}
+.track{display:flex;position:relative;margin:15px 0 6px;font-size:12px}
+.track span{flex:1;padding:7px 0;background:#f1f3f8}
+.track span:first-child{background:#e6efff;color:#2158ad;border-radius:6px 0 0 6px}
+.track span:last-child{background:#ffebef;color:#b22840;border-radius:0 6px 6px 0}
+.track::before{content:"";position:absolute;left:var(--close);top:-7px;width:3px;height:13px;background:var(--accent);transform:translateX(-50%);border-radius:3px}
+.track::after{content:"";position:absolute;left:var(--close);top:-11px;width:8px;height:8px;background:var(--accent);border:2px solid white;border-radius:50%;transform:translateX(-50%)}
+.track.outside::before,.track.outside::after{display:none}
+.ticks{display:grid;grid-template-columns:1fr 2fr 2fr 1fr;font-size:clamp(10px,2.7vw,12px);color:var(--muted)}
+.ticks span:first-child{text-align:left}
+.ticks span:last-child{text-align:right}
+footer{text-align:center;padding:0 0 24px}
+@media(max-width:1050px){
+.layout{grid-template-columns:100%}aside{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+nav button{padding:12px}nav strong{font-size:18px}nav{gap:10px}
+}
+@media(max-width:720px){
+#session{padding:14px 15px;margin-bottom:12px}
+#session .summary{grid-template-columns:1fr;gap:8px}
+#session .odds strong{font-size:18px}
+main,header>div{width:95%}header>div{height:54px}.brand{font-size:18px}.brand svg{width:27px}.brand span{display:none}
+nav{grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+nav button{padding:9px 12px;border-radius:12px;font-size:12px}nav strong{font-size:17px;margin:0}nav b{font-size:12px}
+section,.metric{padding:15px}aside,.layout{gap:12px}aside{grid-template-columns:100%}
+#top{align-items:stretch;flex-direction:column;gap:8px}.tools button{flex:1}
+.quote strong{font-size:25px}.quote b{font-size:13px}h1{font-size:19px}
+#ohlc{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px}
+.legend{gap:3px 12px;padding:7px 0}.legend button{font-size:12px}
+#plot{height:340px}
+.statistics{margin:12px 0}.statistics .row{flex-wrap:wrap}
+#stats i{width:9px;margin-right:4px}
+th,td{padding:9px 2px;font-size:12px}
+.odds{font-size:12px;gap:4px}.odds strong{display:block}
+#factors p{grid-template-columns:80px 1fr;font-size:12px}
+}
+@media(max-width:375px){nav svg{width:25%}.label{gap:6px}.quote{gap:6px}#plot{height:302px}}
+</style>
+<header><div>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#514adb"/><path stroke="white" stroke-width="3.6" stroke-linecap="round" d="M9 22V15 M16 22V10 M23 22V7"/></svg>IndexView<span>주가지수 차트</span></div>
+  <span id="mode"></span>
+</div></header>
+<main>
+  <nav aria-label="지수 선택"></nav>
+  <section id="session" hidden>
+    <div class="summary">
+      <div>
+        <span class="badge" id="sessionStage"></span> <small>거래소 현지 날짜 기준</small>
+        <h2 id="sessionHeading"></h2>
+        <small id="sessionModel"></small>
+      </div>
+      <div>
+        <div id="sessionOdds"></div>
+        <small id="sessionComparison"></small>
+      </div>
+    </div>
+    <details>
+      <summary id="sessionStatus"></summary>
+      <p id="sessionInputs"></p>
+      <p id="sessionReview"></p>
+    </details>
+  </section>
+  <div class="layout">
+    <section>
+      <div class="row" id="top">
+        <div><div class="label"><h1></h1><span id="trend"></span><small id="date"></small></div><div class="quote"></div></div>
+        <div class="tools" role="group" aria-label="표시 거래일 수"></div>
+      </div>
+      <div id="ohlc"></div>
+      <div class="legend" aria-label="지표 표시 설정"></div>
+      <svg id="plot" tabindex="0" role="img" aria-label="일봉과 거래량. 좌우 방향키로 기준일 선택, End 키로 최신일 이동"></svg>
+      <div class="row"><small>일봉을 선택하면 해당일의 지표와 통계를 볼 수 있습니다.</small><button id="latest" hidden>최신일로</button></div>
+    </section>
+    <aside>
+      <section class="metric"><h2>채널 분석</h2><div id="lines"></div><small>표시 기간에 포함된 기준점은 원으로 표시합니다.</small></section>
+      <section class="metric"><h2>단순이동평균 <small>SMA</small></h2><div id="averages"></div></section>
+    </aside>
+  </div>
+  <section id="stats" class="statistics">
+    <div class="row">
+      <div><h2>다음 거래일 등락 빈도</h2><small id="range"></small></div>
+      <label><input type="checkbox" id="compare">전체 조건 비교</label>
+    </div>
+    <p><small id="scope"></small></p>
+    <table><thead><tr><th>과거 조건</th><th>상승</th><th>하락</th><th>보합</th><th>표본</th></tr></thead><tbody></tbody></table>
+    <details>
+      <summary>채널 방향 판정 기준</summary>
+      <small>각 선의 기울기는 50거래일 동안의 예상 변화폭을 ATR(14)로 나눈 값입니다.</small>
+      <small>두 기울기의 차이가 0.5 미만일 때, 둘 다 +0.5 이상이면 상승 채널, 둘 다 −0.5 이하면 하락 채널, 둘 다 절댓값이 0.5 미만이면 횡보형입니다.</small>
+      <small>두 선이 같은 방향이고 기울기 차이가 0.5 이상이면 기울기 불일치입니다. 나머지는 저항선 기울기가 지지선보다 작으면 수렴형, 크면 확산형입니다.</small>
+    </details>
+  </section>
+  <section id="combined" class="statistics">
+    <div class="row"><h2>다음 거래일 종합 등락 확률 · 조건별 가중 평균</h2><small id="combinedRange"></small></div>
+    <div id="forecast"></div>
+    <small class="note">과거 조건별 빈도에 가중치를 적용한 추정치입니다. 과거 검증에서 전체 등락 빈도 대비 유의한 개선을 확인하지 못했습니다.</small>
+    <details>
+      <summary>주요 조건과 상대 가중치</summary>
+      <div id="factors"></div>
+      <small id="method"></small>
+    </details>
+  </section>
+  <footer>현지 거래일 마감 기준 · 과거 관측 빈도는 미래 수익을 보장하지 않습니다.</footer>
+</main>
+<script src="demo-data.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const {demo,indices,prior} = window.chartData;
+const names = {kospi:'코스피',kosdaq:'코스닥',sp500:'S&P 500',ixic:'나스닥 종합'};
+const labels = {5:'5일',20:'20일',60:'60일',120:'120일',200:'200일',resistance:'저항선',support:'지지선'};
+const colors = {5:'#f29d19',20:'#8552dd',60:'#06a6a3',120:'#de60a3',200:'#546990',resistance:'#da435b',support:'#2865d9'};
+const periods = [5,20,60,120,200], lines = ['resistance','support'];
+const trends = {up:'상승 채널',down:'하락 채널',sideways:'횡보형',converging:'수렴형',diverging:'확산형',mismatch:'기울기 불일치'};
+const positions = {overResistance:'저항선 위',upper:'저항선 쪽',middle:'가운데 구간',lower:'지지선 쪽',underSupport:'지지선 아래'};
+const hidden = new Set();
+let symbol='kospi', rows=indices[symbol].rows, selected=rows.length-1;
+let count=innerWidth<=720 ? 60 : 120;
+const fmt = n => n==null ? '—' : n.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const signed = n => n==null ? '—' : (n>0?'+':'')+fmt(n);
+const direction = n => n>0?'up':n<0?'down':'';
+const dateText = day => day.replaceAll('-','.');
+const last = list => list[list.length-1];
+$('#mode').textContent=demo?'더미 데이터':'일별 마감 데이터';
+
+function sparkline(data,key){
+  const prices=data.slice(-40).map(d=>d.c);
+  const min=Math.min(...prices), span=Math.max(...prices)-min||1;
+  const path=prices.map((p,i)=> (i?'L':'M')+i*2.5+','+(35-32*(p-min)/span)).join('');
+  return `<svg viewBox="0 0 98 44" aria-hidden="true"><defs><linearGradient id="${key}" x2="0" y2="1">
+    <stop stop-color="currentColor" stop-opacity=".18"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </linearGradient></defs><path d="${path} V44H0Z" fill="url(#${key})"/>
+    <path d="${path}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+for(const [key,name] of Object.entries(names)){
+  const data=indices[key].rows,d=last(data),cls=direction(d.change);
+  $('nav').insertAdjacentHTML('beforeend',`<button data-symbol="${key}"><span>${name}<strong>${fmt(d.c)}</strong>
+    <b class="${cls}">${signed(d.pct)}%</b><small>${dateText(d.date)} 마감</small></span>${sparkline(data,key).replace('<svg ',`<svg class="${cls}" `)}</button>`);
+}
+$('.tools').innerHTML=[30,60,120,250].map(n=>`<button data-count="${n}">${n}일</button>`).join('');
+function toggle(key){
+  return `<button data-key="${key}" aria-pressed="${!hidden.has(String(key))}"><i class="${lines.includes(key)?'dashed':''}" style="--color:${colors[key]}"></i>${labels[key]}</button>`;
+}
+$('.legend').innerHTML=[...periods,...lines].map(toggle).join('');
+
+function render(){
+  const d=rows[selected];
+  for(const button of document.querySelectorAll('[data-symbol]')) button.setAttribute('aria-pressed',button.dataset.symbol===symbol);
+  for(const button of document.querySelectorAll('[data-count]')) button.setAttribute('aria-pressed',+button.dataset.count===count);
+  $('h1').textContent=names[symbol];
+  $('#date').textContent=dateText(d.date)+' 마감';
+  $('#trend').hidden=!d.trend;
+  $('#trend').className='badge '+d.trend;
+  $('#trend').textContent=trends[d.trend]||'';
+  $('.quote').innerHTML=`<strong>${fmt(d.c)}</strong><b class="${direction(d.change)}">${signed(d.change)} (${signed(d.pct)}%)</b>`;
+  $('#ohlc').innerHTML=['시가','고가','저가','종가','거래량'].map((key,i)=>
+    `<span>${key}<b>${i===4?(d.v==null?'데이터 없음':d.v.toLocaleString('ko-KR')+'주'):fmt([d.o,d.h,d.l,d.c][i])}</b></span>`).join('');
+  $('#latest').hidden=selected===rows.length-1;
+  $('#lines').innerHTML=lines.map(k=>{
+    const line=d[k];
+    return `<div class="row"><div>${toggle(k)}</div><div>${line?`<strong>${fmt(line[2][1])}</strong>
+      <small>${dateText(line[0][0]).slice(2)} · ${dateText(line[1][0]).slice(2)}</small>`:'유효한 선 없음'}</div></div>`;
+  }).join('');
+  $('#averages').innerHTML=periods.map(n=>`<div class="row">${toggle(n)}<strong>${fmt(d.sma[n])}</strong></div>`).join('');
+  renderStats();
+  renderCombined();
+  draw();
+}
+
+function positionGuide(d){
+  if(!d.support||!d.resistance)return '지지선과 저항선이 모두 있어야 종가 위치를 표시할 수 있습니다.';
+  if(!d.position)return '저항선이 지지선보다 높지 않아 구간을 나눌 수 없습니다.';
+  const key=d.matches.find(k=>positions[k]);
+  const {ticks:[low,lower,upper,high],percent,distance}=d.position;
+  const outside=key==='underSupport'||key==='overResistance';
+  const description=outside
+    ? (key==='underSupport'?'지지선보다 '+fmt(distance)+'포인트 낮습니다.':'저항선보다 '+fmt(distance)+'포인트 높습니다.')
+    : `지지선에서 저항선까지 거리의 ${percent.toFixed(1)}% 지점입니다.`;
+  return `<div class="position">
+    선택일 종가 <strong>${fmt(d.c)} · ${positions[key]}</strong><br>
+    <small>${description}</small>
+    <div class="track ${outside?'outside':''}" style="--close:${percent}%">
+      <span>지지선 쪽</span><span>가운데 구간</span><span>저항선 쪽</span>
+    </div>
+    <div class="ticks"><span>${fmt(low)}<br>지지선</span><span>${fmt(lower)}</span>
+      <span>${fmt(upper)}</span><span>${fmt(high)}<br>저항선</span></div>
+    <small>매 거래일의 지지선과 저항선 사이를 3등분해 종가가 같은 구간에 있었던 날끼리 집계합니다.</small>
+  </div>`;
+}
+
+function renderStats(){
+  const d=rows[selected], compare=$('#compare').checked;
+  $('#range').textContent=dateText(indices[symbol].start)+' ~ '+dateText(d.date);
+  $('#scope').textContent=(compare?'보라색 행은 선택일에 해당합니다.':'선택일과 같은 조건만 표시합니다.')+
+    ' 각 행은 해당 조건을 충족한 과거 거래일을 따로 집계합니다.';
+  function row(key,label){
+    const match=d.matches.includes(key);
+    if(!compare&&!match)return '';
+    const [n,u,v,f]=d.stats[key]||[0];
+    return `<tr class="${compare&&match&&key!=='all'?'match':''}"><td>${label}</td>${n?
+      `<td class="up">${u.toFixed(1)}%</td><td class="down">${v.toFixed(1)}%</td><td>${f.toLocaleString()}건</td><td>${n.toLocaleString()}건</td>`:
+      '<td colspan="4">자료 없음</td>'}</tr>`;
+  }
+  function group(title,content){
+    return `<tr class="group"><td colspan="5">${title}</td></tr>`+
+      (content||'<tr><td colspan="5">선택일에 판정할 수 없습니다.</td></tr>');
+  }
+  const averages=periods.map(n=>{
+    const mark=`<i style="--color:${colors[n]}"></i>종가 `;
+    return row('above'+n,mark+'&gt; SMA '+n)+row('below'+n,mark+'&lt; SMA '+n)+
+      row('equal'+n,mark+'= SMA '+n);
+  }).join('');
+  const channelRows=labels=>Object.entries(labels).map(([k,label])=>row(k,label)).join('');
+  $('#stats tbody').innerHTML=row('all','전체 거래일')+
+    group('단순이동평균',averages)+group('채널 방향',channelRows(trends))+
+    group('지지선·저항선과 종가 위치',
+      `<tr><td colspan="5">${positionGuide(d)}</td></tr>`+channelRows(positions));
+}
+$('#compare').onchange=renderStats;
+
+const groupNames={sma:'이동평균',channel:'채널',price:'등락',volume:'거래량',period:'주·월',season:'계절성'};
+function signalLabel(key){
+  const sma=key.match(/^(above|below|equal)([0-9]+)$/);
+  if(sma)return sma[2]+'일선 '+({above:'위',below:'아래',equal:'일치'})[sma[1]];
+  return trends[key]||positions[key]||key;
+}
+$('#method').textContent=`각 조건의 표본에 전체 등락 비율을 ${prior}건만큼 더해 보정합니다. 같은 그룹의 조건은 평균하고, 표본이 있는 그룹끼리 상대 가중치에 따라 합칩니다. 같은 거래일이 여러 조건에 포함될 수 있습니다.`;
+function renderCombined(){
+  const d=rows[selected], {rates,total,factors}=d.probability;
+  $('#combinedRange').textContent=names[symbol]+' · '+dateText(indices[symbol].start)+' ~ '+dateText(d.date)+' · 전체 '+total.toLocaleString()+'건';
+  $('#factors').innerHTML=factors.map(({group,weight,signals})=>
+    `<p><b>${groupNames[group]} · ${weight}</b><span>${signals.map(([key,n])=>signalLabel(key)+' ('+n.toLocaleString()+'건)').join(' · ')}</span></p>`
+  ).join('')||'적용 가능한 조건이 없습니다.';
+  $('#forecast').innerHTML=rates?odds(rates):'등락을 확인한 과거 자료가 없습니다.';
+  const session=indices[symbol].session;
+  $('#session').hidden=!session?.rates||selected!==rows.length-1;
+  if($('#session').hidden)return;
+  const {review,inputs,model}=session;
+  const sources={...names,ewy:'EWY',sox:'SOX',n225:'닛케이 225',hsi:'항셍'};
+  const overseas=session.stage==='overseas';
+  $('#sessionStage').textContent=overseas?'개장 전 기준 · 해외 마감 반영':'장 마감 후 · 잠정';
+  const target=session.targetDate?dateText(session.targetDate):'다음 거래일';
+  $('#sessionHeading').textContent=names[symbol]+' · '+target+' 종가 전망';
+  $('#sessionModel').textContent=dateText(session.date)+' 종가 '+fmt(d.c)+' 대비 · 장중 시세 제외';
+  $('#sessionOdds').innerHTML=odds(session.rates);
+  const priorRates=session.atClose?.rates;
+  $('#sessionComparison').textContent=priorRates?
+    `직전 장 마감 후 전망 · 상승 ${priorRates[0].toFixed(1)}% · 하락 ${priorRates[1].toFixed(1)}% · 보합 ${priorRates[2].toFixed(1)}%`:
+    overseas?'':'개장 전까지 새 해외 종가가 확인되면 전망을 갱신합니다.';
+  $('#sessionStatus').textContent=model+' · 반영 자료와 과거 검증 결과';
+  $('#sessionInputs').textContent=overseas?
+    '해외 종가 · '+Object.entries(inputs).map(([k,v])=>sources[k]+' '+dateText(v)).join(' · '):
+    '현지 마감 모형은 과거에 상승과 하락을 구별하는 능력이 낮았습니다.';
+  $('#sessionReview').textContent=`2022년부터 과거 ${review.n.toLocaleString()}건 · AUROC ${review.auc.toFixed(3)} · 브라이어 점수 ${review.brier.toFixed(4)} (누적 빈도 기준 ${review.baseline.toFixed(4)}, 낮을수록 좋음)`;
+}
+function odds(rates){
+  const [up,down,flat]=rates;
+  return `<div class="odds">
+    <div class="up">상승 <strong>${up.toFixed(1)}%</strong></div>
+    <small>보합 ${flat.toFixed(1)}%</small>
+    <div class="down">하락 <strong>${down.toFixed(1)}%</strong></div>
+  </div>
+  <div class="split" aria-hidden="true"><span class="up" style="width:${up}%"></span><span style="width:${flat}%"></span><span class="down" style="width:${down}%"></span></div>`;
+}
+
+const plot=$('#plot');
+function draw(){
+  const w=plot.clientWidth,h=plot.clientHeight, right=w-(w<500?63:76), bottom=h-27;
+  const top=18, base=bottom-Math.round(h*.22), volumeTop=base+28;
+  const start=Math.max(0,rows.length-count), data=rows.slice(start), d=rows[selected];
+  const dx=right/data.length,x=i=>(i+.5)*dx;
+  const shown=periods.filter(n=>!hidden.has(String(n)));
+  const prices=data.flatMap(r=>[r.l,r.h,r.c,...shown.map(n=>r.sma[n])]).filter(n=>n!=null);
+  for(const k of lines) if(d[k]&&!hidden.has(k)){
+    for(const [day,value] of d[k]) if(day>=data[0].date) prices.push(value);
+  }
+  const min=Math.min(...prices),max=Math.max(...prices),range=max-min||1;
+  const y=p=>top+(max-p)*(base-top)/range;
+  const maxVolume=Math.max(1,...data.map(r=>r.v||0));
+  const parts=[`<defs><clipPath id="chart"><rect width="${right}" height="${base+8}"/></clipPath></defs>`];
+  function line(x1,y1,x2,y2,color,style=''){
+    parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" ${style}/>`);
+  }
+  function label(a,b,value,anchor='start',color='#75849b'){
+    parts.push(`<text x="${a}" y="${b}" font-size="${w<500?10:11.5}" text-anchor="${anchor}" fill="${color}">${value}</text>`);
+  }
+  const priceY=y(d.c);
+  for(let i=0;i<=5;i++){
+    const p=max-range*i/5;
+    line(0,y(p),right,y(p),'#e7ebf2');
+    if(Math.abs(y(p)-priceY)>17) label(w-4,y(p)+4,fmt(p),'end');
+  }
+  const ticks=Math.min(data.length,Math.max(2,Math.floor(right/82)));
+  for(let j=0;j<ticks;j++){
+    const i=Math.round((data.length-1)*j/(ticks-1));
+    if(j>0&&j<ticks-1) line(x(i),top,x(i),bottom,'#eef1f6');
+    label(x(i),h-5,dateText(data[i].date).slice(5),j===0?'start':j===ticks-1?'end':'middle');
+  }
+  line(0,bottom,right,bottom,'#dde3ed');
+  label(0,base+22,'거래량 (주)');
+  label(w-4,volumeTop+5,(maxVolume/1e6).toLocaleString('ko-KR',{maximumFractionDigits:1})+'백만','end');
+  const width=Math.max(.7,dx*.67);
+  data.forEach((r,i)=>{
+    const color=r.o==null?'#8492a6':r.c>=r.o?'var(--red)':'var(--blue)';
+    if(r.l!=null&&r.h!=null) line(x(i),y(r.h),x(i),y(r.l),color);
+    const openY=y(r.o??r.c),closeY=y(r.c);
+    parts.push(`<rect x="${x(i)-width/2}" y="${Math.min(openY,closeY)}" width="${width}" height="${Math.max(1,Math.abs(closeY-openY))}" fill="${color}"/>`);
+    if(r.v!=null){
+      const height=r.v/maxVolume*(bottom-volumeTop);
+      parts.push(`<rect x="${x(i)-width/2}" y="${bottom-height}" width="${width}" height="${height}" fill="${color}" opacity=".47"/>`);
+    }
+  });
+  for(const n of shown){
+    let path='',move=true;
+    data.forEach((r,i)=>{
+      if(r.sma[n]==null){move=true;return}
+      path+=(move?'M':'L')+x(i)+','+y(r.sma[n]);
+      move=false;
+    });
+    parts.push(`<path d="${path}" stroke="${colors[n]}" fill="none" stroke-width="1.55" stroke-linejoin="round"/>`);
+  }
+  parts.push('<g clip-path="url(#chart)">');
+  for(const k of lines){
+    if(!d[k]||hidden.has(k)) continue;
+    const [a,b,end]=d[k], px=p=>x(selected-start+p[2]);
+    line(px(a),y(a[1]),px(end),y(end[1]),colors[k],'stroke-dasharray="7 4" stroke-width="2"');
+    for(const p of [a,b]) parts.push(`<circle cx="${px(p)}" cy="${y(p[1])}" r="4" fill="white" stroke="${colors[k]}" stroke-width="2"/>`);
+  }
+  parts.push('</g>');
+  if(selected!==rows.length-1) line(x(selected-start),0,x(selected-start),bottom,'#68788e','stroke-dasharray="3 3"');
+  const priceColor=d.change<0?'var(--blue)':'var(--red)';
+  line(0,priceY,right,priceY,priceColor,'stroke-dasharray="2 4" opacity=".65"');
+  parts.push(`<rect x="${right}" y="${priceY-10}" width="${w-right}" height="20" rx="4" fill="${priceColor}"/>`);
+  label((right+w)/2,priceY+4,fmt(d.c),'middle','white');
+  plot.innerHTML=parts.join('');
+  plot.onclick=e=>{
+    const i=Math.floor((e.clientX-plot.getBoundingClientRect().left)/dx);
+    if(i>=0&&i<data.length){selected=start+i;render()}
+  };
+}
+plot.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','End','Home'].includes(e.key))return;
+  e.preventDefault();
+  const first=Math.max(0,rows.length-count);
+  selected=e.key==='End'?rows.length-1:e.key==='Home'?first:
+    Math.max(first,Math.min(rows.length-1,selected+(e.key==='ArrowLeft'?-1:1)));
+  render();
+};
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button)return;
+  const {key,symbol:next,count:days}=button.dataset;
+  if(key){
+    if(hidden.has(key))hidden.delete(key);else hidden.add(key);
+    document.querySelectorAll(`[data-key="${key}"]`).forEach(b=>b.setAttribute('aria-pressed',!hidden.has(key)));
+    draw();
+    return;
+  }
+  if(next){symbol=next;rows=indices[symbol].rows}
+  if(days)count=+days;
+  selected=rows.length-1;
+  render();
+});
+render();
+new ResizeObserver(draw).observe(plot);
+</script>
+</html>

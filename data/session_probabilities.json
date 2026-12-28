@@ -1,0 +1,127 @@
+{
+  "signature": "64d5cc18e37d9d154aa7eaba958e5fc3b020eca9237f37655ed4226a233cd575",
+  "indices": {
+    "kospi": {
+      "date": "2026-12-28",
+      "targetDate": "2026-12-29",
+      "inputs": {},
+      "stage": "close",
+      "model": "순위 회귀 3년",
+      "rates": [
+        52.0,
+        48.0,
+        0.0
+      ],
+      "review": {
+        "n": 1219,
+        "brier": 0.248492,
+        "baseline": 0.248154,
+        "auc": 0.4885,
+        "predicted": 53.78,
+        "observed": 54.47
+      }
+    },
+    "kosdaq": {
+      "date": "2026-12-28",
+      "targetDate": "2026-12-29",
+      "inputs": {},
+      "stage": "close",
+      "model": "순위 회귀 10년",
+      "rates": [
+        52.4,
+        47.5,
+        0.1
+      ],
+      "review": {
+        "n": 1219,
+        "brier": 0.250745,
+        "baseline": 0.250902,
+        "auc": 0.5028,
+        "predicted": 54.59,
+        "observed": 52.17
+      }
+    },
+    "sp500": {
+      "date": "2026-12-24",
+      "targetDate": "2026-12-28",
+      "inputs": {
+        "kospi": "2026-12-28",
+        "kosdaq": "2026-12-28",
+        "n225": "2026-12-28",
+        "hsi": "2026-12-28"
+      },
+      "stage": "overseas",
+      "atClose": {
+        "model": "순위 회귀 10년",
+        "rates": [
+          55.3,
+          44.7,
+          0.0
+        ],
+        "review": {
+          "n": 1250,
+          "brier": 0.250609,
+          "baseline": 0.250183,
+          "auc": 0.4654,
+          "predicted": 54.46,
+          "observed": 52.72
+        }
+      },
+      "model": "수익률 분해",
+      "rates": [
+        44.0,
+        56.0,
+        0.0
+      ],
+      "review": {
+        "n": 1250,
+        "brier": 0.24413,
+        "baseline": 0.250183,
+        "auc": 0.5865,
+        "predicted": 54.27,
+        "observed": 52.72
+      }
+    },
+    "ixic": {
+      "date": "2026-12-24",
+      "targetDate": "2026-12-28",
+      "inputs": {
+        "kospi": "2026-12-28",
+        "kosdaq": "2026-12-28",
+        "n225": "2026-12-28",
+        "hsi": "2026-12-28"
+      },
+      "stage": "overseas",
+      "atClose": {
+        "model": "해외 지표 포함 순위 회귀",
+        "rates": [
+          53.3,
+          46.7,
+          0.0
+        ],
+        "review": {
+          "n": 1250,
+          "brier": 0.24953,
+          "baseline": 0.24961,
+          "auc": 0.4759,
+          "predicted": 55.25,
+          "observed": 53.84
+        }
+      },
+      "model": "혼합",
+      "rates": [
+        42.5,
+        57.5,
+        0.0
+      ],
+      "review": {
+        "n": 1250,
+        "brier": 0.241464,
+        "baseline": 0.24961,
+        "auc": 0.6012,
+        "predicted": 55.38,
+        "observed": 53.84
+      }
+    }
+  }
+}

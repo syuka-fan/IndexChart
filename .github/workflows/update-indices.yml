@@ -1,0 +1,86 @@
+name: Update daily indices
+
+on:
+  schedule:
+    - cron: '10 8 * * 1-5'
+      timezone: Asia/Seoul
+    - cron: '25 8 * * 1-5'
+      timezone: America/New_York
+    - cron: '5 16 * * 1-5'
+      timezone: Asia/Tokyo
+    - cron: '45 16 * * 1-5'
+      timezone: Asia/Seoul
+    - cron: '40 16 * * 1-5'
+      timezone: Asia/Hong_Kong
+    - cron: '5 17 * * 1-5'
+      timezone: Europe/London
+    - cron: '35 16 * * 1-5'
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      market:
+        description: 갱신할 시장
+        type: choice
+        options: [all, kr, jp, hk, uk, us, pre-kr, pre-us]
+        default: all
+      full:
+        description: 전체 기간 다시 조회
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-indices-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Download and validate daily prices
+        env:
+          MARKET: ${{ inputs.market }}
+          SCHEDULE: ${{ github.event.schedule }}
+          FULL: ${{ inputs.full }}
+        run: |
+          case "$SCHEDULE" in
+            '10 8 * * 1-5') MARKET=pre-kr ;;
+            '25 8 * * 1-5') MARKET=pre-us ;;
+            '5 16 * * 1-5') MARKET=jp ;;
+            '45 16 * * 1-5') MARKET=kr ;;
+            '40 16 * * 1-5') MARKET=hk ;;
+            '5 17 * * 1-5') MARKET=uk ;;
+            '35 16 * * 1-5') MARKET=us ;;
+            '') : "${MARKET:?Missing manual market}" ;;
+            *) exit 1 ;;
+          esac
+          args=(--market "$MARKET")
+          if [[ "$FULL" == "true" ]]; then
+            args+=(--full)
+          fi
+          python scripts/download_indices.py "${args[@]}"
+      - name: Refresh forecasts before open and preserve open sessions
+        run: |
+          python -m pip install -r requirements.txt
+          python -m scripts.session_probabilities
+      - name: Rebuild indicators and standalone chart
+        run: python scripts/build_chart.py
+      - name: Commit changed index files and chart
+        run: |
+          git add -- data/{kospi,kosdaq,sp500,ixic,ewy,sox,n225,hsi,cspx,cndx}.csv
+          git add -- data/session_probabilities.json index.html
+          if git diff --cached --quiet; then
+            echo "No changes to daily indices."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update daily index prices"
+          git push
