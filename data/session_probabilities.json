@@ -1,5 +1,5 @@
 {
-  "signature": "e3e2335182d95405025ea64189cb6d01afe7321aed3190b821a69f8de52750bf",
+  "signature": "79e384bf2761d3ba9f5968d9b515576df33ec84204e90ab0ad7160f8a230e074",
   "indices": {
     "kospi": {
       "date": "2026-12-30",
@@ -90,8 +90,8 @@
       "stage": "close",
       "model": "순위 회귀 10년",
       "rates": [
-        54.5,
-        45.5,
+        54.4,
+        45.6,
         0.0
       ],
       "review": {
