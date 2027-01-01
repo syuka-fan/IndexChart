@@ -1,5 +1,5 @@
 {
-  "signature": "25a19648069795f3968e310af8237d405212a70f39f12196d35164a5945e33fe",
+  "signature": "e3e2335182d95405025ea64189cb6d01afe7321aed3190b821a69f8de52750bf",
   "indices": {
     "kospi": {
       "date": "2026-12-30",
@@ -110,13 +110,13 @@
       "stage": "close",
       "model": "해외 지표 포함 순위 회귀",
       "rates": [
-        54.2,
-        45.8,
+        53.9,
+        46.1,
         0.0
       ],
       "review": {
         "n": 1254,
-        "brier": 0.249651,
+        "brier": 0.249652,
         "baseline": 0.249813,
         "auc": 0.4787,
         "predicted": 55.25,
