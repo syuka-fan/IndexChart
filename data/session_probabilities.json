@@ -1,84 +1,126 @@
 {
-  "signature": "e2ab262e441682f71298bf660c37a3eae1c9fd4c81fd22cc61a34ccd852eeb79",
+  "signature": "25a19648069795f3968e310af8237d405212a70f39f12196d35164a5945e33fe",
   "indices": {
     "kospi": {
       "date": "2026-12-30",
       "targetDate": "2027-01-04",
-      "inputs": {},
-      "stage": "close",
-      "model": "순위 회귀 3년",
+      "inputs": {
+        "sp500": "2026-12-31",
+        "ixic": "2026-12-31",
+        "ewy": "2026-12-31",
+        "sox": "2026-12-31"
+      },
+      "stage": "overseas",
+      "atClose": {
+        "model": "순위 회귀 3년",
+        "rates": [
+          49.0,
+          51.0,
+          0.0
+        ],
+        "review": {
+          "n": 1221,
+          "brier": 0.248484,
+          "baseline": 0.248161,
+          "auc": 0.4888,
+          "predicted": 53.78,
+          "observed": 54.46
+        }
+      },
+      "model": "해외 확장",
       "rates": [
-        49.0,
-        51.0,
+        20.8,
+        79.2,
         0.0
       ],
       "review": {
         "n": 1221,
-        "brier": 0.248484,
+        "brier": 0.205573,
         "baseline": 0.248161,
-        "auc": 0.4888,
-        "predicted": 53.78,
+        "auc": 0.7352,
+        "predicted": 54.44,
         "observed": 54.46
       }
     },
     "kosdaq": {
       "date": "2026-12-30",
       "targetDate": "2027-01-04",
-      "inputs": {},
-      "stage": "close",
-      "model": "순위 회귀 10년",
+      "inputs": {
+        "sp500": "2026-12-31",
+        "ixic": "2026-12-31",
+        "ewy": "2026-12-31",
+        "sox": "2026-12-31"
+      },
+      "stage": "overseas",
+      "atClose": {
+        "model": "순위 회귀 10년",
+        "rates": [
+          54.3,
+          45.6,
+          0.1
+        ],
+        "review": {
+          "n": 1221,
+          "brier": 0.250697,
+          "baseline": 0.250833,
+          "auc": 0.5019,
+          "predicted": 54.59,
+          "observed": 52.25
+        }
+      },
+      "model": "혼합",
       "rates": [
-        54.3,
-        45.6,
+        29.0,
+        70.9,
         0.1
       ],
       "review": {
         "n": 1221,
-        "brier": 0.250697,
+        "brier": 0.228581,
         "baseline": 0.250833,
-        "auc": 0.5019,
-        "predicted": 54.59,
+        "auc": 0.6701,
+        "predicted": 53.97,
         "observed": 52.25
       }
     },
     "sp500": {
-      "date": "2026-12-30",
-      "targetDate": "2026-12-31",
+      "date": "2026-12-31",
+      "targetDate": "2027-01-04",
       "inputs": {},
       "stage": "close",
       "model": "순위 회귀 10년",
       "rates": [
-        55.7,
-        44.3,
+        54.5,
+        45.5,
         0.0
       ],
       "review": {
-        "n": 1253,
-        "brier": 0.250734,
-        "baseline": 0.250299,
-        "auc": 0.4642,
+        "n": 1254,
+        "brier": 0.25078,
+        "baseline": 0.250338,
+        "auc": 0.4637,
         "predicted": 54.46,
-        "observed": 52.59
+        "observed": 52.55
       }
     },
     "ixic": {
-      "date": "2026-12-30",
-      "targetDate": "2026-12-31",
+      "date": "2026-12-31",
+      "targetDate": "2027-01-04",
       "inputs": {},
       "stage": "close",
       "model": "해외 지표 포함 순위 회귀",
       "rates": [
-        53.8,
-        46.2,
+        54.2,
+        45.8,
         0.0
       ],
       "review": {
-        "n": 1253,
-        "brier": 0.249623,
-        "baseline": 0.249763,
-        "auc": 0.478,
+        "n": 1254,
+        "brier": 0.249651,
+        "baseline": 0.249813,
+        "auc": 0.4787,
         "predicted": 55.25,
-        "observed": 53.71
+        "observed": 53.67
       }
     }
   }
